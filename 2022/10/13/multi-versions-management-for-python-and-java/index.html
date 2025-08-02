@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="作为开发者，开发环境需要多个语言版本太正常了。比如有些老项目用的还是JDK1.8 ，而新项目需要JDK17，每次调试、运行都要去修改环境变量非常麻烦。那么有没有优雅、便捷的JDK和Python版本切换呢？  1. 使用Pyenv管理Python版本1.1 pyenv安装安装Homebrew： 1&#x2F;bin&#x2F;bash -c &quot;$(curl -fsSL https:&#x2F;&#x2F;raw.githubu">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python和Java多版本管理">
+<meta property="og:url" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/index.html">
+<meta property="og:site_name" content="CyberLaoZhou">
+<meta property="og:description" content="作为开发者，开发环境需要多个语言版本太正常了。比如有些老项目用的还是JDK1.8 ，而新项目需要JDK17，每次调试、运行都要去修改环境变量非常麻烦。那么有没有优雅、便捷的JDK和Python版本切换呢？  1. 使用Pyenv管理Python版本1.1 pyenv安装安装Homebrew： 1&#x2F;bin&#x2F;bash -c &quot;$(curl -fsSL https:&#x2F;&#x2F;raw.githubu">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101236786.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/pyenv1.gif">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101434547.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101502174.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101543405.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101657545.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101720127.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101740844.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101846104.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101910270.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101932963.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802102012292.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802102021760.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802102048498.png">
+<meta property="og:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802102127372.png">
+<meta property="article:published_time" content="2022-10-13T02:06:32.000Z">
+<meta property="article:modified_time" content="2025-08-02T02:21:37.811Z">
+<meta property="article:author" content="赛博老周">
+<meta property="article:tag" content="开发环境">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101236786.png">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>Python和Java多版本管理</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/archives/">文章</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li><!--
+     --><!--
+       --><li><a href="/tools">工具</a></li><!--
+     --><!--
+       --><li><a href="/study-guideline">学习指南</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        <li><a class="icon" aria-label="上一篇" href="/2022/11/30/sms-api-security/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2020/05/29/Cloud-Sec-Ops-summary/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&text=Python和Java多版本管理"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&title=Python和Java多版本管理"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&is_video=false&description=Python和Java多版本管理"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=Python和Java多版本管理&body=Check out this article: http://example.com/2022/10/13/multi-versions-management-for-python-and-java/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&title=Python和Java多版本管理"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&title=Python和Java多版本管理"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&title=Python和Java多版本管理"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&title=Python和Java多版本管理"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&name=Python和Java多版本管理&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&t=Python和Java多版本管理"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%BD%BF%E7%94%A8Pyenv%E7%AE%A1%E7%90%86Python%E7%89%88%E6%9C%AC"><span class="toc-number">1.</span> <span class="toc-text">1. 使用Pyenv管理Python版本</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-1-pyenv%E5%AE%89%E8%A3%85"><span class="toc-number">1.1.</span> <span class="toc-text">1.1 pyenv安装</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#1-2-pyenv%E4%BD%BF%E7%94%A8"><span class="toc-number">1.2.</span> <span class="toc-text">1.2 pyenv使用</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%BD%BF%E7%94%A8Jenv%E7%AE%A1%E7%90%86jdk"><span class="toc-number">2.</span> <span class="toc-text">2. 使用Jenv管理jdk</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-jenv%E5%AE%89%E8%A3%85"><span class="toc-number">2.1.</span> <span class="toc-text">2.1 jenv安装</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-jenv%E4%BD%BF%E7%94%A8"><span class="toc-number">2.2.</span> <span class="toc-text">2.2 jenv使用</span></a></li></ol></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        Python和Java多版本管理
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">赛博老周</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2022-10-13T02:06:32.000Z" class="dt-published" itemprop="datePublished">2022-10-13</time>
+        
+      
+    </div>
+
+
+      
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83/" rel="tag">开发环境</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <blockquote>
+<p>作为开发者，开发环境需要多个语言版本太正常了。比如有些老项目用的还是JDK1.8 ，而新项目需要JDK17，每次调试、运行都要去修改环境变量非常麻烦。那么有没有优雅、便捷的JDK和Python版本切换呢？</p>
+</blockquote>
+<h3 id="1-使用Pyenv管理Python版本"><a href="#1-使用Pyenv管理Python版本" class="headerlink" title="1. 使用Pyenv管理Python版本"></a>1. 使用Pyenv管理Python版本</h3><h4 id="1-1-pyenv安装"><a href="#1-1-pyenv安装" class="headerlink" title="1.1 pyenv安装"></a>1.1 pyenv安装</h4><p>安装Homebrew：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/bin/bash -c &quot;$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)</span><br></pre></td></tr></table></figure>
+
+<p>安装pyenv</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">brew install pyenv</span><br><span class="line">上面只安装了pyenv，但有时候不同项目需要自己的虚拟环境，所以还需要安装virtualenv-init</span><br><span class="line">brew install --HEAD pyenv-virtualenv</span><br></pre></td></tr></table></figure>
+
+<p>需要注意一下，上面会去拉github下载资源，可能会报错<br><code>curl: (7) Failed to connect to raw.githubusercontent.com port 443 after 23 ms: Couldn&#39;t connect to server</code><br>所以设置一下终端代理。我平时用的clashx，翻墙代理127.0.0.1:7890</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">export https_proxy=http://127.0.0.1:7890 http_proxy=http://127.0.0.1:7890 all_proxy=socks5://127.0.0.1:7890</span><br></pre></td></tr></table></figure>
+
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101236786.png" alt="image-20250802101236786"></p>
+<p>添加到环境变量. vim ~&#x2F;.zshrc</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">export PYENV_ROOR=&quot;$HOME/.pyenv&quot;</span><br><span class="line">export PATH=$PYENV_ROOT/shims:$PATH</span><br><span class="line">eval &quot;$(pyenv init -)&quot;</span><br><span class="line">eval &quot;$(pyenv virtualenv-init -)&quot;</span><br><span class="line"></span><br><span class="line">执行source ~/.zshrc更新环境变量</span><br></pre></td></tr></table></figure>
+
+<h4 id="1-2-pyenv使用"><a href="#1-2-pyenv使用" class="headerlink" title="1.2 pyenv使用"></a>1.2 pyenv使用</h4><p><strong>列出可安装的Python版本</strong>: pyenv install -l</p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/pyenv1.gif" alt="img"></p>
+<p><strong>安装指定Python版本</strong>: pyenv install [version]</p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101434547.png" alt="image-20250802101434547"></p>
+<p><strong>查看已安装Python版本:</strong> pyenv versions，其中 * 是当前使用的python版本</p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101502174.png" alt="image-20250802101502174"></p>
+<p><strong>切换python版本</strong>: pyenv global 3.11.5</p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101543405.png" alt="image-20250802101543405"></p>
+<p><strong>管理虚拟环境</strong>:</p>
+<p>不用虚拟环境的话，默认所有项目安装的依赖都在一个目录，比如web1项目：flask，requests和hackscript项目：cryptography、pymysql。两个项目的依赖包都安装在&#x2F;Users&#x2F;xxxx&#x2F;.pyenv&#x2F;versions&#x2F;3.10.12&#x2F;lib&#x2F;python3.10&#x2F;site-packages。想要不同项目单独管理依赖，那就必须用到python虚拟环境</p>
+<ul>
+<li>创建web1项目的虚拟环境：pyenv virtualenv web1</li>
+<li>进入web1虚拟环境：pyenv activate web1</li>
+<li>安装web1项目需要的依赖pip install -r requirements.txt</li>
+<li>查看当前虚拟环境安装的依赖：pip list</li>
+</ul>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101657545.png" alt="image-20250802101657545"></p>
+<p><strong>切换到其他虚拟环境</strong>: pyenv activate [virtual_name]</p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101720127.png" alt="image-20250802101720127"></p>
+<p><strong>退出虚拟环境</strong>: Pyenv deactivate</p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101740844.png" alt="image-20250802101740844"></p>
+<h3 id="2-使用Jenv管理jdk"><a href="#2-使用Jenv管理jdk" class="headerlink" title="2. 使用Jenv管理jdk"></a>2. 使用Jenv管理jdk</h3><h4 id="2-1-jenv安装"><a href="#2-1-jenv安装" class="headerlink" title="2.1 jenv安装"></a>2.1 jenv安装</h4><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">brew install jenv</span><br><span class="line"></span><br><span class="line">添加jenv到环境变量</span><br><span class="line">export PATH=&quot;$HOME/.jenv/bin:$PATH</span><br><span class="line">eval &quot;$(jenv init -)&quot;</span><br><span class="line"></span><br><span class="line">执行source ~/.zshrc更新环境变量</span><br></pre></td></tr></table></figure>
+
+<h4 id="2-2-jenv使用"><a href="#2-2-jenv使用" class="headerlink" title="2.2 jenv使用"></a>2.2 jenv使用</h4><p><strong>安装不同JDK</strong></p>
+<p>jenv和pyenv不一样，pyenv可以直接通过pyenv install [version]安装对应版本的python，而jenv只是管理，安装jdk需要另外独立操作。</p>
+<p>先brew search openjdk查询一下当前可安装的jdk版本</p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101846104.png" alt="image-20250802101846104"></p>
+<p>然后执行,分别安装jdk17和jdk1.8</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">brew install openjdk@17</span><br><span class="line">brew install openjdk@8</span><br></pre></td></tr></table></figure>
+
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101910270.png" alt="image-20250802101910270"></p>
+<p>brew search查看已经安装的JDK，打勾绿色的是已经安装的</p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802101932963.png" alt="image-20250802101932963"></p>
+<p><strong>将不同版本JDK加入jenv中管理</strong></p>
+<p>使用jenv add命令将不同java版本添加到jenv进行管理</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">jenv add /Library/Java/JavaVirtualMachines/openjdk-17.jdk/Contents/Home</span><br><span class="line">jenv add /Library/Java/JavaVirtualMachines/adoptopenjdk-8.jdk/Contents/Home</span><br></pre></td></tr></table></figure>
+
+<p>MacOS中jdk路径正常都在&#x2F;Library&#x2F;Java&#x2F;JavaVirtualMachines&#x2F;</p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802102012292.png" alt="image-20250802102012292"></p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802102021760.png" alt="image-20250802102021760"></p>
+<p><strong>切换jdk版本</strong></p>
+<p>jenv global [version]</p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802102048498.png" alt="image-20250802102048498"></p>
+<p><strong>支持mvn</strong></p>
+<p>如果环境变量里没有设置JAVA_HOME变量的话，mvn会报错:</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">The JAVA_HOME environment variable is not defined correctly,</span><br><span class="line">this environment variable is needed to run this program.</span><br></pre></td></tr></table></figure>
+
+<p>而我们使用jenv来管理，注定就不能在环境变量中添加JAVA_HOME，这样系统默认就使用JAVA_HOME中的jdk了，就无法用jenv来管理不同版本的jdk环境了。</p>
+<p>执行命令：<code>jenv enable-plugin maven</code>就可以了</p>
+<p><img src="/2022/10/13/multi-versions-management-for-python-and-java/image-20250802102127372.png" alt="image-20250802102127372"></p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a href="/archives/">文章</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li>
+        
+          <li><a href="/tools">工具</a></li>
+        
+          <li><a href="/study-guideline">学习指南</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%BD%BF%E7%94%A8Pyenv%E7%AE%A1%E7%90%86Python%E7%89%88%E6%9C%AC"><span class="toc-number">1.</span> <span class="toc-text">1. 使用Pyenv管理Python版本</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-1-pyenv%E5%AE%89%E8%A3%85"><span class="toc-number">1.1.</span> <span class="toc-text">1.1 pyenv安装</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#1-2-pyenv%E4%BD%BF%E7%94%A8"><span class="toc-number">1.2.</span> <span class="toc-text">1.2 pyenv使用</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%BD%BF%E7%94%A8Jenv%E7%AE%A1%E7%90%86jdk"><span class="toc-number">2.</span> <span class="toc-text">2. 使用Jenv管理jdk</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-jenv%E5%AE%89%E8%A3%85"><span class="toc-number">2.1.</span> <span class="toc-text">2.1 jenv安装</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-jenv%E4%BD%BF%E7%94%A8"><span class="toc-number">2.2.</span> <span class="toc-text">2.2 jenv使用</span></a></li></ol></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&text=Python和Java多版本管理"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&title=Python和Java多版本管理"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&is_video=false&description=Python和Java多版本管理"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=Python和Java多版本管理&body=Check out this article: http://example.com/2022/10/13/multi-versions-management-for-python-and-java/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&title=Python和Java多版本管理"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&title=Python和Java多版本管理"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&title=Python和Java多版本管理"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&title=Python和Java多版本管理"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&name=Python和Java多版本管理&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2022/10/13/multi-versions-management-for-python-and-java/&t=Python和Java多版本管理"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2025
+    赛博老周
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/archives/">文章</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li><!--
+     --><!--
+       --><li><a href="/tools">工具</a></li><!--
+     --><!--
+       --><li><a href="/study-guideline">学习指南</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>

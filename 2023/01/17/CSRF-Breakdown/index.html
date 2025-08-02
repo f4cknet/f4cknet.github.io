@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="想必大家对CSRF并不陌生，英文全名叫Cross-site request forgery，翻译过来就是跨站点请求伪造。简单的理解就是从B站点来请求A站点的某个动作  这里最最关键的因素是：令牌。 用户在A站点登陆成功后，服务端颁发令牌并存储到浏览器中。客户端存储令牌方式主要2种：Cookie、localstorage 只有令牌存储在Cookie中才能利用CSRF，至于为什么到后面再讲。 首先我先">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CSRF漏洞剖析">
+<meta property="og:url" content="http://example.com/2023/01/17/CSRF-Breakdown/index.html">
+<meta property="og:site_name" content="CyberLaoZhou">
+<meta property="og:description" content="想必大家对CSRF并不陌生，英文全名叫Cross-site request forgery，翻译过来就是跨站点请求伪造。简单的理解就是从B站点来请求A站点的某个动作  这里最最关键的因素是：令牌。 用户在A站点登陆成功后，服务端颁发令牌并存储到浏览器中。客户端存储令牌方式主要2种：Cookie、localstorage 只有令牌存储在Cookie中才能利用CSRF，至于为什么到后面再讲。 首先我先">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/2023/01/17/CSRF-Breakdown/image-20250801224928523.png">
+<meta property="og:image" content="http://example.com/2023/01/17/CSRF-Breakdown/image-20250801225026361.png">
+<meta property="og:image" content="http://example.com/2023/01/17/CSRF-Breakdown/image-20250801225242574.png">
+<meta property="og:image" content="http://example.com/2023/01/17/CSRF-Breakdown/image-20250801225321289.png">
+<meta property="og:image" content="http://example.com/2023/01/17/CSRF-Breakdown/image-20250801225446390.png">
+<meta property="og:image" content="http://example.com/2023/01/17/CSRF-Breakdown/image-20250801225611720.png">
+<meta property="article:published_time" content="2023-01-17T11:21:04.000Z">
+<meta property="article:modified_time" content="2025-08-01T14:56:21.010Z">
+<meta property="article:author" content="赛博老周">
+<meta property="article:tag" content="web安全、漏洞原理">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/2023/01/17/CSRF-Breakdown/image-20250801224928523.png">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>CSRF漏洞剖析</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/archives/">文章</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li><!--
+     --><!--
+       --><li><a href="/tools">工具</a></li><!--
+     --><!--
+       --><li><a href="/study-guideline">学习指南</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        <li><a class="icon" aria-label="上一篇" href="/2023/08/02/A-india-gambling-platform-hacking-experience/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2022/12/15/sms-api-design-reduce-abused/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2023/01/17/CSRF-Breakdown/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2023/01/17/CSRF-Breakdown/&text=CSRF漏洞剖析"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2023/01/17/CSRF-Breakdown/&title=CSRF漏洞剖析"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2023/01/17/CSRF-Breakdown/&is_video=false&description=CSRF漏洞剖析"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=CSRF漏洞剖析&body=Check out this article: http://example.com/2023/01/17/CSRF-Breakdown/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2023/01/17/CSRF-Breakdown/&title=CSRF漏洞剖析"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2023/01/17/CSRF-Breakdown/&title=CSRF漏洞剖析"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2023/01/17/CSRF-Breakdown/&title=CSRF漏洞剖析"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2023/01/17/CSRF-Breakdown/&title=CSRF漏洞剖析"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2023/01/17/CSRF-Breakdown/&name=CSRF漏洞剖析&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2023/01/17/CSRF-Breakdown/&t=CSRF漏洞剖析"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%A6%96%E5%85%88%E6%88%91%E5%85%88%E6%BC%94%E7%A4%BA%E4%B8%80%E4%B8%8B%E7%AC%AC%E4%B8%80%E7%A7%8D%E5%9C%BA%E6%99%AF%EF%BC%9AMVC%E6%9E%B6%E6%9E%84%E7%AB%99%E7%82%B9%EF%BC%9Aapi-hack-me"><span class="toc-number">1.</span> <span class="toc-text">首先我先演示一下第一种场景：MVC架构站点：api.hack.me</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8E%A5%E4%B8%8B%E6%9D%A5%E6%BC%94%E7%A4%BA%E4%B8%80%E4%B8%8B%E5%89%8D%E5%90%8E%E7%AB%AF%E5%88%86%E7%A6%BB%E6%A8%A1%E5%BC%8F%EF%BC%8C%E5%89%8D%E7%AB%AF%EF%BC%9Ahack-me-%E5%90%8E%E7%AB%AFapi-hack-me"><span class="toc-number">2.</span> <span class="toc-text">接下来演示一下前后端分离模式，前端：hack.me, 后端api.hack.me</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        CSRF漏洞剖析
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">赛博老周</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2023-01-17T11:21:04.000Z" class="dt-published" itemprop="datePublished">2023-01-17</time>
+        
+      
+    </div>
+
+
+      
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/web%E5%AE%89%E5%85%A8%E3%80%81%E6%BC%8F%E6%B4%9E%E5%8E%9F%E7%90%86/" rel="tag">web安全、漏洞原理</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p>想必大家对CSRF并不陌生，英文全名叫Cross-site request forgery，翻译过来就是跨站点请求伪造。简单的理解就是从B站点来请求A站点的某个动作</p>
+<p><img src="/2023/01/17/CSRF-Breakdown/image-20250801224928523.png" alt="image-20250801224928523"></p>
+<p>这里最最关键的因素是：令牌。</p>
+<p>用户在A站点登陆成功后，服务端颁发令牌并存储到浏览器中。客户端存储令牌方式主要2种：Cookie、localstorage</p>
+<p>只有令牌存储在Cookie中才能利用CSRF，至于为什么到后面再讲。</p>
+<h4 id="首先我先演示一下第一种场景：MVC架构站点：api-hack-me"><a href="#首先我先演示一下第一种场景：MVC架构站点：api-hack-me" class="headerlink" title="首先我先演示一下第一种场景：MVC架构站点：api.hack.me"></a>首先我先演示一下第一种场景：<strong>MVC架构站点：api.hack.me</strong></h4><p>Controller层代码如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@app.route(<span class="params"><span class="string">&#x27;/login_cookie_form&#x27;</span>,methods=[<span class="string">&quot;POST&quot;</span>,<span class="string">&quot;GET&quot;</span>]</span>)</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">login_cookie_form</span>():</span><br><span class="line">  <span class="keyword">if</span> request.method == <span class="string">&quot;POST&quot;</span>:</span><br><span class="line">    username = request.form.get(<span class="string">&quot;username&quot;</span>)</span><br><span class="line">    password = request.form.get(<span class="string">&#x27;password&#x27;</span>)</span><br><span class="line">    token = hashlib.new(<span class="string">&#x27;md5&#x27;</span>, password.encode(<span class="string">&#x27;utf-8&#x27;</span>)).hexdigest()</span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">      res = make_response(<span class="string">&#x27;set-cookie&#x27;</span>)</span><br><span class="line">      res.set_cookie(<span class="string">&quot;user&quot;</span>,token,samesite=<span class="literal">None</span>,secure=<span class="literal">True</span>) </span><br><span class="line">      <span class="keyword">return</span> res        </span><br><span class="line">    <span class="keyword">except</span> Exception <span class="keyword">as</span> e:</span><br><span class="line">      <span class="keyword">return</span> render_template(<span class="string">&#x27;login_cookie.html&#x27;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>View层代码如下:</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">html</span>&gt;</span><span class="tag">&lt;<span class="name">head</span>&gt;</span>    <span class="tag">&lt;<span class="name">title</span>&gt;</span>Login Form<span class="tag">&lt;/<span class="name">title</span>&gt;</span>    </span><br><span class="line">  <span class="tag">&lt;<span class="name">form</span> <span class="attr">action</span>=<span class="string">&quot;/login_cookie_form&quot;</span> <span class="attr">method</span>=<span class="string">&quot;post&quot;</span>&gt;</span>        </span><br><span class="line">    用户名：<span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;text&quot;</span> <span class="attr">name</span>=<span class="string">&quot;username&quot;</span>&gt;</span>        </span><br><span class="line">    密码：<span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;password&quot;</span> <span class="attr">name</span>=<span class="string">&quot;password&quot;</span>&gt;</span>       </span><br><span class="line">    <span class="tag">&lt;<span class="name">button</span> <span class="attr">type</span>=<span class="string">&quot;submit&quot;</span>&gt;</span>点击登陆<span class="tag">&lt;/<span class="name">button</span>&gt;</span>    </span><br><span class="line">  <span class="tag">&lt;/<span class="name">form</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">head</span>&gt;</span><span class="tag">&lt;/<span class="name">html</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>登陆成功后， 服务端给客户端颁发令牌，存储到浏览器Cookie中，Domain为api.hack.me</p>
+<p><img src="/2023/01/17/CSRF-Breakdown/image-20250801225026361.png" alt="image-20250801225026361"></p>
+<p>然后进行添加用户操作</p>
+<p><img src="/2023/01/17/CSRF-Breakdown/image-20250801225242574.png" alt="image-20250801225242574"></p>
+<p>可以看到添加成功了，那么接下来可以实施CSRF攻击了</p>
+<p>这里攻击者构造了一个页面 <a target="_blank" rel="noopener" href="http://attack.me/fake_add_user_form">http://attack.me/fake_add_user_form</a></p>
+<p>页面内容如下</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">html</span>&gt;</span>  <span class="comment">&lt;!-- CSRF PoC - generated by Burp Suite Professional --&gt;</span>  </span><br><span class="line"><span class="tag">&lt;<span class="name">body</span>&gt;</span>    </span><br><span class="line">  <span class="tag">&lt;<span class="name">form</span> <span class="attr">action</span>=<span class="string">&quot;http://api.hack.me/admin/add_user_form&quot;</span> <span class="attr">method</span>=<span class="string">&quot;POST&quot;</span>&gt;</span>     </span><br><span class="line">    <span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;hidden&quot;</span> <span class="attr">name</span>=<span class="string">&quot;username&quot;</span> <span class="attr">value</span>=<span class="string">&quot;helloworld&quot;</span> /&gt;</span>     </span><br><span class="line">    <span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;hidden&quot;</span> <span class="attr">name</span>=<span class="string">&quot;password&quot;</span> <span class="attr">value</span>=<span class="string">&quot;123456&quot;</span> /&gt;</span>     </span><br><span class="line">    <span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;hidden&quot;</span> <span class="attr">name</span>=<span class="string">&quot;role&quot;</span> <span class="attr">value</span>=<span class="string">&quot;1&quot;</span> /&gt;</span>      </span><br><span class="line">    <span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;submit&quot;</span> <span class="attr">value</span>=<span class="string">&quot;Submit request&quot;</span> /&gt;</span>  </span><br><span class="line">  <span class="tag">&lt;/<span class="name">form</span>&gt;</span> </span><br><span class="line"><span class="tag">&lt;/<span class="name">body</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">html</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p><img src="/2023/01/17/CSRF-Breakdown/image-20250801225321289.png" alt="image-20250801225321289"></p>
+<p>这里注意关键点，Origin:<a target="_blank" rel="noopener" href="http://attack.me和cookie./">http://attack.me和Cookie。</a></p>
+<p>由<a target="_blank" rel="noopener" href="http://attack.me向http//api.hack.me/admin/add_user_form%E5%8F%91%E8%B5%B7%E4%B8%80%E4%B8%AA%E8%AF%B7%E6%B1%82%EF%BC%8C%E8%AF%B7%E6%B1%82%E4%BC%9A%E8%87%AA%E5%8A%A8%E6%90%BA%E5%B8%A6%E4%B8%8Aapi.hack.me%E7%9A%84Cookie">http://attack.me向http://api.hack.me/admin/add_user_form发起一个请求，请求会自动携带上api.hack.me的Cookie</a></p>
+<p>这里的<strong>根本原因</strong>是: <u>form表单方式提交数据不受浏览器同源策略的限制</u>，所以可以跨域成功请求。</p>
+<p>不过，MVC模式已经逐渐被前后端分离模式取代，而前后端分离提交数据的方式以JSON方式为主，form逐渐成为过去式。</p>
+<h4 id="接下来演示一下前后端分离模式，前端：hack-me-后端api-hack-me"><a href="#接下来演示一下前后端分离模式，前端：hack-me-后端api-hack-me" class="headerlink" title="接下来演示一下前后端分离模式，前端：hack.me, 后端api.hack.me"></a>接下来演示一下<strong>前后端分离模式，前端：hack.me, 后端api.hack.me</strong></h4><p>说到前后端分离，不得不说一下令牌的存储方式：第一种存储到客户端的Cookie中，第二中存储到LocalStorage中。存储到Cookie中大部分是基于浏览器作为客户端的业务，存储到LocalStorage大部分是基于APP或者小程序内置的LocalStorage。</p>
+<p><strong>Cookie</strong>和<strong>localStorage</strong>的区别在于，用户访问同源站点的时候，客户端会默认获取Cookie并发送给服务端进行校验，而浏览器默认不会获取localStorage，需要通过前端代码来获取并添加到请求头header中。而因为很多前后端分离系统，令牌是存储在localStorage而不是Cookie中，所以就不存在CSRF。</p>
+<p>前端代码从客户端中获取localStorage， 并发送给后端进行校验</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_">axios</span>(&#123;    </span><br><span class="line">  <span class="attr">url</span>:<span class="string">&quot;http://api.hack.me/admin/add_user_json&quot;</span>,   </span><br><span class="line">  <span class="attr">method</span>:<span class="string">&#x27;post&#x27;</span>,   </span><br><span class="line">  <span class="attr">data</span>: &#123;<span class="string">&quot;username&quot;</span>:<span class="string">&quot;minzhizhou&quot;</span>,<span class="string">&quot;password&quot;</span>:<span class="string">&quot;123456&quot;</span>,<span class="string">&quot;role&quot;</span>:<span class="number">1</span>&#125;,  </span><br><span class="line">  <span class="attr">headers</span>:&#123;<span class="string">&#x27;token&#x27;</span>:<span class="variable language_">localStorage</span>.<span class="title function_">getItem</span>(<span class="string">&#x27;token&#x27;</span>)&#125;</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>CSRF漏洞正是利用浏览器可以默认携带Cookie的特性</p>
+<p>我们来看下前端以Json方式提交数据，并且通过Cookie传递令牌</p>
+<p>前端先请求登陆接口，这里需要设置withCredentials&#x3D;true，允许携带认证信息（Cookie、Authorazation）之类的。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> axios <span class="keyword">from</span> <span class="string">&#x27;axios&#x27;</span></span><br><span class="line">axios.<span class="property">defaults</span>.<span class="property">withCredentials</span>=<span class="title function_">truelogin_cookie</span>(<span class="params"></span>)&#123;    </span><br><span class="line">  <span class="title function_">axios</span>(&#123;        </span><br><span class="line">    <span class="attr">url</span>:<span class="string">&quot;http://api.hack.me/login_cookie&quot;</span>,        </span><br><span class="line">    <span class="attr">method</span>: <span class="string">&#x27;post&#x27;</span>,        </span><br><span class="line">    <span class="attr">data</span>: &#123;    </span><br><span class="line">      <span class="attr">username</span>: <span class="variable language_">this</span>.<span class="property">username</span>,    </span><br><span class="line">      <span class="attr">password</span>: <span class="variable language_">this</span>.<span class="property">password</span>,        </span><br><span class="line">    &#125;,</span><br><span class="line">  &#125;)</span><br></pre></td></tr></table></figure>
+
+<p>后端获取进行身份验证，生成令牌并通过set-cookie响应给浏览器，浏览器存储Cookie</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@app.route(<span class="params"><span class="string">&#x27;/login_cookie&#x27;</span>,methods=[<span class="string">&quot;POST&quot;</span>,<span class="string">&quot;GET&quot;</span>]</span>)</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">login_cookie</span>():    </span><br><span class="line">  <span class="keyword">if</span> request.method == <span class="string">&quot;POST&quot;</span>:        </span><br><span class="line">    data = request.json        </span><br><span class="line">    username = data.get(<span class="string">&quot;username&quot;</span>)        </span><br><span class="line">    password = data.get(<span class="string">&#x27;password&#x27;</span>)        </span><br><span class="line">    token = hashlib.new(<span class="string">&#x27;md5&#x27;</span>, password.encode(<span class="string">&#x27;utf-8&#x27;</span>)).hexdigest()        </span><br><span class="line">    <span class="keyword">try</span>:            </span><br><span class="line">      res = make_response(<span class="string">&#x27;set-cookie&#x27;</span>)           </span><br><span class="line">      res.set_cookie(<span class="string">&quot;user&quot;</span>,token)            </span><br><span class="line">      <span class="keyword">return</span> res       </span><br><span class="line">    <span class="keyword">except</span> Exception <span class="keyword">as</span> e:            </span><br><span class="line">      <span class="built_in">print</span>(e)</span><br></pre></td></tr></table></figure>
+
+<p>前端登陆选择Cookie登陆</p>
+<p><img src="/2023/01/17/CSRF-Breakdown/image-20250801225446390.png" alt="image-20250801225446390"></p>
+<p>这里提示<strong>CORS MIssing Allow Origin</strong>，这是因为浏览器同源策略机制。跨域请求中，分为<strong>简单请求和复杂请求</strong>，还不了解的兄弟可以看一下<a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_36582776/article/details/123670373">https://blog.csdn.net/qq_36582776/article/details/123670373</a> </p>
+<p>在大部分前后端分离的项目，前端都是发起复杂请求的。</p>
+<p><strong>复杂请求:</strong> Content-Type：application&#x2F;json，或者Header中有自定义字段</p>
+<p>同源策略要求复杂请求必须先进行预检（OPTIONS）请求，预检通过了才能进行POST请求。</p>
+<p>预检请求会询问服务端：允许的请求源，是否允许携带Cookie，允许的请求方式（POST、PUT、DELETE等）,允许的Header头字段</p>
+<p>可以通过Nginx设置，也可以通过服务端程序设置。</p>
+<p>Nginx设置如下</p>
+<figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="attribute">add_header</span> <span class="string">&#x27;Access-Control-Allow-Origin&#x27;</span> <span class="string">&#x27;*&#x27;</span> always;</span><br><span class="line"><span class="attribute">add_header</span> <span class="string">&#x27;Access-Control-Allow-Methods&#x27;</span> <span class="string">&#x27;*&#x27;</span>;</span><br><span class="line"><span class="attribute">add_header</span> <span class="string">&#x27;Access-Control-Allow-Credentials&#x27;</span> <span class="string">&#x27;true&#x27;</span>;</span><br><span class="line"><span class="attribute">add_header</span> <span class="string">&#x27;Access-Control-Allow-Headers&#x27;</span> <span class="string">&#x27;*&#x27;</span>;</span><br></pre></td></tr></table></figure>
+
+<p><img src="/2023/01/17/CSRF-Breakdown/image-20250801225611720.png" alt="image-20250801225611720"></p>
+<p><strong>可以看到Nginx设置已经生效，但这里还是预检不通过。</strong></p>
+<p>firefox提示：CORS No Allow Credentials，这里提示的还不够详细。就简单的告诉你cors不允许携带认证信息。</p>
+<p>chrome就比较人性化了，告诉你预检不通过的原因，并建议你应该怎么做：意思就是当后端允许credentails的时候，不允许allow-origin设置成*</p>
+<p>而CSRF是跨域请求伪造，如果allow-origin不设置成*，而是特定的域，比如这里的hack.me，即使hack.me的用户访问了evil.com&#x2F;csrf_pishing页面，也无法成功实现CSRF攻击，因为api.hack.me&#x2F;admin&#x2F;user_add的请求是来自不允许的域：evil.com。 </p>
+<p>而当allow-origin设置为*时，在OPITONS请求预检中又无法通过，因为请求中携带了凭证credentails，所以导致OPTIONS预检失败。</p>
+<p>所以，在前后端分离的系统中，不论如何是无法实现CSRF攻击的。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a href="/archives/">文章</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li>
+        
+          <li><a href="/tools">工具</a></li>
+        
+          <li><a href="/study-guideline">学习指南</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%A6%96%E5%85%88%E6%88%91%E5%85%88%E6%BC%94%E7%A4%BA%E4%B8%80%E4%B8%8B%E7%AC%AC%E4%B8%80%E7%A7%8D%E5%9C%BA%E6%99%AF%EF%BC%9AMVC%E6%9E%B6%E6%9E%84%E7%AB%99%E7%82%B9%EF%BC%9Aapi-hack-me"><span class="toc-number">1.</span> <span class="toc-text">首先我先演示一下第一种场景：MVC架构站点：api.hack.me</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8E%A5%E4%B8%8B%E6%9D%A5%E6%BC%94%E7%A4%BA%E4%B8%80%E4%B8%8B%E5%89%8D%E5%90%8E%E7%AB%AF%E5%88%86%E7%A6%BB%E6%A8%A1%E5%BC%8F%EF%BC%8C%E5%89%8D%E7%AB%AF%EF%BC%9Ahack-me-%E5%90%8E%E7%AB%AFapi-hack-me"><span class="toc-number">2.</span> <span class="toc-text">接下来演示一下前后端分离模式，前端：hack.me, 后端api.hack.me</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2023/01/17/CSRF-Breakdown/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2023/01/17/CSRF-Breakdown/&text=CSRF漏洞剖析"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2023/01/17/CSRF-Breakdown/&title=CSRF漏洞剖析"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2023/01/17/CSRF-Breakdown/&is_video=false&description=CSRF漏洞剖析"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=CSRF漏洞剖析&body=Check out this article: http://example.com/2023/01/17/CSRF-Breakdown/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2023/01/17/CSRF-Breakdown/&title=CSRF漏洞剖析"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2023/01/17/CSRF-Breakdown/&title=CSRF漏洞剖析"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2023/01/17/CSRF-Breakdown/&title=CSRF漏洞剖析"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2023/01/17/CSRF-Breakdown/&title=CSRF漏洞剖析"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2023/01/17/CSRF-Breakdown/&name=CSRF漏洞剖析&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2023/01/17/CSRF-Breakdown/&t=CSRF漏洞剖析"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2025
+    赛博老周
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/archives/">文章</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li><!--
+     --><!--
+       --><li><a href="/tools">工具</a></li><!--
+     --><!--
+       --><li><a href="/study-guideline">学习指南</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>

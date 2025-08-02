@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="做云安全运营也有一年多时间了，对云上安全建设和运营有一点粗浅的经验，希望可以抛砖引玉，借此文章能有机会和大佬们交流 安全运营，安全建设方向的经验。 首先我贴一张思维导图，云上安全运营工作主要围绕此图开展，因为我们的身份是云安全乙方，所以不开展SDL工作。  一、风险管理风险管理工作是安全运营的重头戏，风险管理是一个动态的过程，所以工作量不言而喻。 我们的风险管理其实和甲方的有些不一样，比如我们省去">
+<meta property="og:type" content="article">
+<meta property="og:title" content="云安全运营总结">
+<meta property="og:url" content="http://example.com/2020/05/29/Cloud-Sec-Ops-summary/index.html">
+<meta property="og:site_name" content="CyberLaoZhou">
+<meta property="og:description" content="做云安全运营也有一年多时间了，对云上安全建设和运营有一点粗浅的经验，希望可以抛砖引玉，借此文章能有机会和大佬们交流 安全运营，安全建设方向的经验。 首先我贴一张思维导图，云上安全运营工作主要围绕此图开展，因为我们的身份是云安全乙方，所以不开展SDL工作。  一、风险管理风险管理工作是安全运营的重头戏，风险管理是一个动态的过程，所以工作量不言而喻。 我们的风险管理其实和甲方的有些不一样，比如我们省去">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/2020/05/29/Cloud-Sec-Ops-summary/image-20250801225805957.png">
+<meta property="article:published_time" content="2020-05-29T01:04:55.000Z">
+<meta property="article:modified_time" content="2025-08-01T14:59:15.890Z">
+<meta property="article:author" content="赛博老周">
+<meta property="article:tag" content="云安全、安全运营">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/2020/05/29/Cloud-Sec-Ops-summary/image-20250801225805957.png">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>云安全运营总结</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/archives/">文章</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li><!--
+     --><!--
+       --><li><a href="/tools">工具</a></li><!--
+     --><!--
+       --><li><a href="/study-guideline">学习指南</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        <li><a class="icon" aria-label="上一篇" href="/2022/10/13/multi-versions-management-for-python-and-java/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2018/04/19/hackthebox-invite/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&text=云安全运营总结"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&title=云安全运营总结"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&is_video=false&description=云安全运营总结"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=云安全运营总结&body=Check out this article: http://example.com/2020/05/29/Cloud-Sec-Ops-summary/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&title=云安全运营总结"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&title=云安全运营总结"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&title=云安全运营总结"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&title=云安全运营总结"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&name=云安全运营总结&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&t=云安全运营总结"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E9%A3%8E%E9%99%A9%E7%AE%A1%E7%90%86"><span class="toc-number">1.</span> <span class="toc-text">一、风险管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E4%BA%91%E4%B8%8A%E9%A3%8E%E9%99%A9%E9%A1%B9"><span class="toc-number">1.1.</span> <span class="toc-text">1.1 云上风险项</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E8%87%AA%E5%8A%A8%E5%8C%96%E7%9B%91%E6%8E%A7%E9%A3%8E%E9%99%A9"><span class="toc-number">1.2.</span> <span class="toc-text">1.2 自动化监控风险</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E9%99%8D%E4%BD%8E%E9%A3%8E%E9%99%A9"><span class="toc-number">1.3.</span> <span class="toc-text">1.3 降低风险</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-%E8%B4%A3%E4%BB%BB%E5%88%92%E5%88%86"><span class="toc-number">1.4.</span> <span class="toc-text">1.4 责任划分</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94"><span class="toc-number">2.</span> <span class="toc-text">二、应急响应</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E4%BA%8B%E5%89%8D%E5%87%86%E5%A4%87"><span class="toc-number">2.1.</span> <span class="toc-text">2.1 事前准备</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E4%BA%8B%E4%B8%AD%E5%A4%84%E7%BD%AE"><span class="toc-number">2.2.</span> <span class="toc-text">2.2 事中处置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E4%BA%8B%E5%90%8E%E5%85%B3%E6%B3%A8"><span class="toc-number">2.3.</span> <span class="toc-text">2.3 事后关注</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%AE%89%E5%85%A8%E5%B7%A1%E6%A3%80"><span class="toc-number">3.</span> <span class="toc-text">三、安全巡检</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E7%BC%96%E5%86%99%E5%AE%89%E5%85%A8%E5%B7%A1%E6%A3%80%E6%96%B9%E6%A1%88"><span class="toc-number">3.1.</span> <span class="toc-text">3.1 编写安全巡检方案</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E6%97%A5%E5%B8%B8%E5%B7%A1%E6%A3%80%E5%B7%A5%E4%BD%9C"><span class="toc-number">3.2.</span> <span class="toc-text">3.2 日常巡检工作</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E8%AE%B0%E5%BD%95%E5%B7%A1%E6%A3%80%E6%95%B0%E6%8D%AE"><span class="toc-number">3.3.</span> <span class="toc-text">3.3 记录巡检数据</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%AE%89%E5%85%A8%E4%BA%A7%E5%93%81%E8%BF%90%E8%90%A5"><span class="toc-number">4.</span> <span class="toc-text">四、安全产品运营</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E7%BC%96%E5%86%99%E6%96%87%E6%A1%A3"><span class="toc-number">5.</span> <span class="toc-text">五、编写文档</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E4%B8%9A%E5%8A%A1%E4%B8%8A%E7%BA%BF%E8%AF%84%E5%AE%A1%EF%BC%88TODOLIST%EF%BC%89"><span class="toc-number">6.</span> <span class="toc-text">六、业务上线评审（TODOLIST）</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        云安全运营总结
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">赛博老周</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2020-05-29T01:04:55.000Z" class="dt-published" itemprop="datePublished">2020-05-29</time>
+        
+      
+    </div>
+
+
+      
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/%E4%BA%91%E5%AE%89%E5%85%A8%E3%80%81%E5%AE%89%E5%85%A8%E8%BF%90%E8%90%A5/" rel="tag">云安全、安全运营</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p><strong>做云安全运营也有一年多时间了，对云上安全建设和运营有一点粗浅的经验，希望可以抛砖引玉，借此文章能有机会和大佬们交流 安全运营，安全建设方向的经验。</strong></p>
+<p>首先我贴一张思维导图，云上安全运营工作主要围绕此图开展，因为我们的身份是云安全乙方，所以不开展SDL工作。</p>
+<p><img src="/2020/05/29/Cloud-Sec-Ops-summary/image-20250801225805957.png" alt="image-20250801225805957"></p>
+<h2 id="一、风险管理"><a href="#一、风险管理" class="headerlink" title="一、风险管理"></a>一、风险管理</h2><p>风险管理工作是安全运营的重头戏，风险管理是一个动态的过程，所以工作量不言而喻。</p>
+<p>我们的风险管理其实和甲方的有些不一样，比如我们省去了对重要资产的估值这一步，只要是租户的资产，我们都ALL IN ONE，我们把重心放在更细粒度的发现风险项上。</p>
+<h3 id="1-1-云上风险项"><a href="#1-1-云上风险项" class="headerlink" title="1.1 云上风险项"></a>1.1 云上风险项</h3><table>
+<thead>
+<tr>
+<th align="center">风险名称</th>
+<th align="center">详情</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">安全组风险</td>
+<td align="center">[-1&#x2F;-1,21&#x2F;21,22&#x2F;22,3389&#x2F;3389,6379&#x2F;6379,1433&#x2F;1433,3306&#x2F;3306]，0.0.0.0&#x2F;0，入方向，允许</td>
+</tr>
+<tr>
+<td align="center">RDS白名单风险</td>
+<td align="center">白名单策略：0.0.0.0&#x2F;0</td>
+</tr>
+<tr>
+<td align="center">安骑士离线风险</td>
+<td align="center">安骑士状态: offline</td>
+</tr>
+<tr>
+<td align="center">漏洞</td>
+<td align="center">调用云盾API获取相关数据</td>
+</tr>
+<tr>
+<td align="center">弱口令风险</td>
+<td align="center">数据库，tomcat，weblogic，RDP，SSH</td>
+</tr>
+<tr>
+<td align="center">基线检查</td>
+<td align="center">调用云盾基线检查API获取</td>
+</tr>
+</tbody></table>
+<h3 id="1-2-自动化监控风险"><a href="#1-2-自动化监控风险" class="headerlink" title="1.2 自动化监控风险"></a>1.2 自动化监控风险</h3><p>阿里云几乎所有的产品都支持API调用，通过编写相关规则，可以实现自动化监控风险的功能。</p>
+<p>例如安全组风险，通过如下代码可以获取到某个Region的所有安全组信息</p>
+<p>返回的字典数据中，Permission字段包含了“授权方向”，“IP协议”，“授权范围”，“端口范围”，“授权策略”</p>
+<table>
+<thead>
+<tr>
+<th align="center">Permission</th>
+<th align="center">安全组权限规则**。</th>
+<th align="center"></th>
+<th align="center"></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">CreateTime</td>
+<td align="center">String</td>
+<td align="center">2018-12-12T07:28:38Z</td>
+<td align="center">创建时间，UTC时间。</td>
+</tr>
+<tr>
+<td align="center">Description</td>
+<td align="center">String</td>
+<td align="center">FinanceDept</td>
+<td align="center">安全组描述信息。</td>
+</tr>
+<tr>
+<td align="center">DestCidrIp</td>
+<td align="center">String</td>
+<td align="center">0.0.0.0&#x2F;0</td>
+<td align="center">目标IP地址段，用于出方向授权。</td>
+</tr>
+<tr>
+<td align="center">DestGroupId</td>
+<td align="center">String</td>
+<td align="center">sg-securitygroupid1</td>
+<td align="center">目标安全组，用于出方向授权。</td>
+</tr>
+<tr>
+<td align="center">DestGroupName</td>
+<td align="center">String</td>
+<td align="center">SecurityGuard</td>
+<td align="center">目的端安全组名称。</td>
+</tr>
+<tr>
+<td align="center">DestGroupOwnerAccount</td>
+<td align="center">String</td>
+<td align="center">SecurityGuard</td>
+<td align="center">目标安全组所属阿里云账户ID。</td>
+</tr>
+<tr>
+<td align="center">Direction</td>
+<td align="center">String</td>
+<td align="center">ingress</td>
+<td align="center">授权方向。</td>
+</tr>
+<tr>
+<td align="center">IpProtocol</td>
+<td align="center">String</td>
+<td align="center">TCP</td>
+<td align="center">IP协议。</td>
+</tr>
+<tr>
+<td align="center">Ipv6DestCidrIp</td>
+<td align="center">String</td>
+<td align="center">2001:db8:1233:1a00::</td>
+<td align="center">目的IPv6地址段。</td>
+</tr>
+<tr>
+<td align="center">Ipv6SourceCidrIp</td>
+<td align="center">String</td>
+<td align="center">2001:db8:1233:1a00::</td>
+<td align="center">源IPv6地址段。</td>
+</tr>
+<tr>
+<td align="center">NicType</td>
+<td align="center">String</td>
+<td align="center">intranet</td>
+<td align="center">网络类型。</td>
+</tr>
+<tr>
+<td align="center">Policy</td>
+<td align="center">String</td>
+<td align="center">Accept</td>
+<td align="center">授权策略。</td>
+</tr>
+<tr>
+<td align="center">PortRange</td>
+<td align="center">String</td>
+<td align="center">80&#x2F;80</td>
+<td align="center">端口范围。</td>
+</tr>
+<tr>
+<td align="center">Priority</td>
+<td align="center">String</td>
+<td align="center">1</td>
+<td align="center">规则优先级。</td>
+</tr>
+<tr>
+<td align="center">SourceCidrIp</td>
+<td align="center">String</td>
+<td align="center">0.0.0.0&#x2F;0</td>
+<td align="center">源IP地址段，用于入方向授权。</td>
+</tr>
+<tr>
+<td align="center">SourceGroupId</td>
+<td align="center">String</td>
+<td align="center">sg-securitygroupid2</td>
+<td align="center">源安全组，用于入方向授权。</td>
+</tr>
+<tr>
+<td align="center">SourceGroupName</td>
+<td align="center">String</td>
+<td align="center">FinanceDeptJoshua</td>
+<td align="center">源端安全组名称。</td>
+</tr>
+<tr>
+<td align="center">SourceGroupOwnerAccount</td>
+<td align="center">String</td>
+<td align="center">FinanceJoshua</td>
+<td align="center">源安全组所属阿里云账户ID。</td>
+</tr>
+<tr>
+<td align="center">SourcePortRange</td>
+<td align="center">String</td>
+<td align="center">80&#x2F;80</td>
+<td align="center">源端端口范围。</td>
+</tr>
+</tbody></table>
+<p>通过如下示例代码可以过滤出存在高风险的安全组</p>
+<p>这里仅以安全组风险举例，其它风险项如法炮制，都是调用阿里云API获取数据，并通过规则筛选出风险项。</p>
+<p>6个风险项，以面向对象的编程思想封装成6个类。并设置计划任务，每天运行一次。</p>
+<h3 id="1-3-降低风险"><a href="#1-3-降低风险" class="headerlink" title="1.3 降低风险"></a>1.3 降低风险</h3><p>降低风险也可以理解成风险处置。作为云安全乙方，我们没有权限对租户的风险项进行直接修改操作，只能通过以下两种方式通知租户进行修复：</p>
+<blockquote>
+<p>1、钉钉告警</p>
+<p>2、短信告警</p>
+</blockquote>
+<h3 id="1-4-责任划分"><a href="#1-4-责任划分" class="headerlink" title="1.4 责任划分"></a>1.4 责任划分</h3><blockquote>
+<p>平台侧：负责发现风险，并通知到租户</p>
+<p>租户侧：进行风险项整改工作</p>
+</blockquote>
+<h2 id="二、应急响应"><a href="#二、应急响应" class="headerlink" title="二、应急响应"></a>二、应急响应</h2><p>资产数量多，难免会发生安全事件，所以应急响应也划分进了安全运营范畴。处理过多次应急响应事件，包括挖矿事件，对外ddos事件。入侵原因top3：ssh暴力破解，redis未授权访问，elasticsearch弱口令</p>
+<h3 id="2-1-事前准备"><a href="#2-1-事前准备" class="headerlink" title="2.1 事前准备"></a>2.1 事前准备</h3><blockquote>
+<p>1、编写应急响应方案</p>
+<p>2、工具准备：windows，linux杀毒软件，rootkit扫描工具</p>
+</blockquote>
+<h3 id="2-2-事中处置"><a href="#2-2-事中处置" class="headerlink" title="2.2 事中处置"></a>2.2 事中处置</h3><p>遵守PDCERF模型进行应急响应工作。一般情况下，我会按照如下步骤进行应急</p>
+<blockquote>
+<p>1、初步判断事件真伪</p>
+<p>2、找到项目负责人，拉群成立临时应急响应小组</p>
+<p>3、经租户授权许可后进行应急响应工作</p>
+<p>4、备份快照</p>
+<p>5、登录服务器，分析网络连接，并根据网络连接进行访问控制，例如挖矿通信端口1234，立即网络阻断掉该端口</p>
+<p>6、通过网络访问控制，对内网机器进行隔离，降低内网横向感染风险</p>
+<p>7、分析进程，kill恶意进程</p>
+<p>8、检查启动项，删除恶意启动项</p>
+<p>9、检查是否存在隐形账号，并通过工具自动化检查rootkit</p>
+<p>10、杀毒软件对服务器进行全盘扫描，删除病毒</p>
+<p>11、入侵溯源，重点分析：.bash_history, web日志，互联网服务（例如elasticsearch，redis）日志</p>
+<p>12、找到入侵原因后，进行加固</p>
+</blockquote>
+<h3 id="2-3-事后关注"><a href="#2-3-事后关注" class="headerlink" title="2.3 事后关注"></a>2.3 事后关注</h3><p>事后，要保持一段时间对该机器以及该网段其它机器进行重点关注，以防残留后门导致事件复发。</p>
+<h2 id="三、安全巡检"><a href="#三、安全巡检" class="headerlink" title="三、安全巡检"></a>三、安全巡检</h2><p>安全巡检是安全运营工作中频率最高的工作项。正常情况下，重要的部门需要一天进行2次巡检，早上下午各一次。</p>
+<h3 id="3-1-编写安全巡检方案"><a href="#3-1-编写安全巡检方案" class="headerlink" title="3.1 编写安全巡检方案"></a>3.1 编写安全巡检方案</h3><p>将巡检的操作流程，巡检项，注意事项进行文档化，一方面可以为新入职的安全工程师提供指导，另外一方面可以满足安全评审需要。</p>
+<h3 id="3-2-日常巡检工作"><a href="#3-2-日常巡检工作" class="headerlink" title="3.2 日常巡检工作"></a>3.2 日常巡检工作</h3><p>假设网络环境分为专有云区和公有云区，有5个租户，每天都要进行2次安全巡检，那么一天巡检的次数就是10次。需要关注的巡检项包括：</p>
+<blockquote>
+<p>1、态势感知事件</p>
+<p>2、主机安全事件</p>
+<p>3、基线检查（风险）</p>
+<p>4、漏洞检查（风险）</p>
+</blockquote>
+<p>那么，浪费在5个租户上的巡检时间会非常多，好在阿里云提供了API，可以帮助我们从多租户双区域的手工巡检中解脱出来。这里我想表达的意思是，其实安全巡检本身没什么技术含量，但却又是一个重复繁琐的工作，利用好编程能力，可以很大程度上提高 工作效率，这也是为什么很多公司要求安全运营人员要掌握一门编程语言的原因。</p>
+<h3 id="3-3-记录巡检数据"><a href="#3-3-记录巡检数据" class="headerlink" title="3.3 记录巡检数据"></a>3.3 记录巡检数据</h3><p>保存巡检数据主要是为了审计，为了问责。（个人观点）</p>
+<p>假如4月1号早上发生了安全事件，作为安全运营工程师没有及时做好巡检工作，第二天巡检的时候才发现事件告警，导致了租户严重损失，这个责任是需要的安全工程师承担的。</p>
+<p>巡检日志表格示例</p>
+<table>
+<thead>
+<tr>
+<th align="center">巡检时间</th>
+<th align="center">巡检项</th>
+<th align="center">租户</th>
+<th align="center">备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">2020.4.1 10:20</td>
+<td align="center">基线检查</td>
+<td align="center">某企业</td>
+<td align="center">安全</td>
+</tr>
+<tr>
+<td align="center">2020.4.1 10:20</td>
+<td align="center">态势感知事件</td>
+<td align="center">某企业</td>
+<td align="center">安全</td>
+</tr>
+<tr>
+<td align="center">2020.4.2 16:20</td>
+<td align="center">基线检查</td>
+<td align="center">某企业</td>
+<td align="center">安全</td>
+</tr>
+<tr>
+<td align="center">2020.4.2 16:20</td>
+<td align="center">漏洞检查</td>
+<td align="center">某企业</td>
+<td align="center">安全</td>
+</tr>
+<tr>
+<td align="center">2020.4.2 16:20</td>
+<td align="center">态势感知事件</td>
+<td align="center">某企业</td>
+<td align="center">暴力破解成功</td>
+</tr>
+<tr>
+<td align="center">2020.4.2 16:20</td>
+<td align="center">主机安全事件</td>
+<td align="center">某企业</td>
+<td align="center">挖矿事件</td>
+</tr>
+</tbody></table>
+<p>上面的表格4.1没有对主机安全事件进行巡检，第二天才发现有挖矿事件，导致租户遭受了重大损失。所以作为安全运营工程师应该承担主要责任。</p>
+<h2 id="四、安全产品运营"><a href="#四、安全产品运营" class="headerlink" title="四、安全产品运营"></a>四、安全产品运营</h2><p>云安全产品运营是我们云安全运营工程的职责之一。租户通过开通&#x2F;接入申请，我们对安全产品进行接入，配置操作。</p>
+<blockquote>
+<p>1、租户申请10个域名接入WAF -&gt; 安全运营工程师进行配置 -&gt; 本地修改hosts验证 -&gt; 租户修改dns记录</p>
+<p>2、租户申请10台ECS接入堡垒机 -&gt; 安全运营工程师进行配置 -&gt; 通过test用户验证可用性 -&gt;完成配置</p>
+<p>3、云盾功能性测试。（云盾版本升级后，或者同城容灾部署后）</p>
+</blockquote>
+<h2 id="五、编写文档"><a href="#五、编写文档" class="headerlink" title="五、编写文档"></a>五、编写文档</h2><p>编写文档，并不是安全运营工程师的主要职责，这个工作应该由安全架构师或者首席安全官来做。但有时候安全团队会选择相信我，让我完成其中一部分文档的编写。例如《云上安全加固方案》，《安全巡检方案》，《应急响应方案》。有时候尝试做自己不擅长做的事情，能帮助自己快速成长。</p>
+<h2 id="六、业务上线评审（TODOLIST）"><a href="#六、业务上线评审（TODOLIST）" class="headerlink" title="六、业务上线评审（TODOLIST）"></a>六、业务上线评审（TODOLIST）</h2><p>目前，租户的业务上线是没有经过我们安全评审的。比如项目方可以有权限自己开安全组，想怎么开就怎么开。业务系统上线前也几乎不会做漏洞扫描和安全测试。安全工作应该伴随项目规划到项目实施再到上线项目的整个生命周期。不经过评审就直接上项目，严重违背了安全建设生命周期。这一块需要规范起来，但一直没有时间去做。</p>
+<table>
+<thead>
+<tr>
+<th align="center">云安全业务上线评审项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">1. 业务系统是否做过安全测试</td>
+</tr>
+<tr>
+<td align="center">2. web业务是否接入WAF</td>
+</tr>
+<tr>
+<td align="center">3. 服务器配置是否满足安全基线要求</td>
+</tr>
+<tr>
+<td align="center">4. 安全组是否满足安全要求</td>
+</tr>
+<tr>
+<td align="center">5. 安骑士是否在线</td>
+</tr>
+<tr>
+<td align="center">6. web程序是否以最低权限要求运行</td>
+</tr>
+</tbody></table>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a href="/archives/">文章</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li>
+        
+          <li><a href="/tools">工具</a></li>
+        
+          <li><a href="/study-guideline">学习指南</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E9%A3%8E%E9%99%A9%E7%AE%A1%E7%90%86"><span class="toc-number">1.</span> <span class="toc-text">一、风险管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E4%BA%91%E4%B8%8A%E9%A3%8E%E9%99%A9%E9%A1%B9"><span class="toc-number">1.1.</span> <span class="toc-text">1.1 云上风险项</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E8%87%AA%E5%8A%A8%E5%8C%96%E7%9B%91%E6%8E%A7%E9%A3%8E%E9%99%A9"><span class="toc-number">1.2.</span> <span class="toc-text">1.2 自动化监控风险</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E9%99%8D%E4%BD%8E%E9%A3%8E%E9%99%A9"><span class="toc-number">1.3.</span> <span class="toc-text">1.3 降低风险</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-%E8%B4%A3%E4%BB%BB%E5%88%92%E5%88%86"><span class="toc-number">1.4.</span> <span class="toc-text">1.4 责任划分</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94"><span class="toc-number">2.</span> <span class="toc-text">二、应急响应</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E4%BA%8B%E5%89%8D%E5%87%86%E5%A4%87"><span class="toc-number">2.1.</span> <span class="toc-text">2.1 事前准备</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E4%BA%8B%E4%B8%AD%E5%A4%84%E7%BD%AE"><span class="toc-number">2.2.</span> <span class="toc-text">2.2 事中处置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E4%BA%8B%E5%90%8E%E5%85%B3%E6%B3%A8"><span class="toc-number">2.3.</span> <span class="toc-text">2.3 事后关注</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%AE%89%E5%85%A8%E5%B7%A1%E6%A3%80"><span class="toc-number">3.</span> <span class="toc-text">三、安全巡检</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E7%BC%96%E5%86%99%E5%AE%89%E5%85%A8%E5%B7%A1%E6%A3%80%E6%96%B9%E6%A1%88"><span class="toc-number">3.1.</span> <span class="toc-text">3.1 编写安全巡检方案</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E6%97%A5%E5%B8%B8%E5%B7%A1%E6%A3%80%E5%B7%A5%E4%BD%9C"><span class="toc-number">3.2.</span> <span class="toc-text">3.2 日常巡检工作</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E8%AE%B0%E5%BD%95%E5%B7%A1%E6%A3%80%E6%95%B0%E6%8D%AE"><span class="toc-number">3.3.</span> <span class="toc-text">3.3 记录巡检数据</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%AE%89%E5%85%A8%E4%BA%A7%E5%93%81%E8%BF%90%E8%90%A5"><span class="toc-number">4.</span> <span class="toc-text">四、安全产品运营</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E7%BC%96%E5%86%99%E6%96%87%E6%A1%A3"><span class="toc-number">5.</span> <span class="toc-text">五、编写文档</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E4%B8%9A%E5%8A%A1%E4%B8%8A%E7%BA%BF%E8%AF%84%E5%AE%A1%EF%BC%88TODOLIST%EF%BC%89"><span class="toc-number">6.</span> <span class="toc-text">六、业务上线评审（TODOLIST）</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&text=云安全运营总结"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&title=云安全运营总结"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&is_video=false&description=云安全运营总结"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=云安全运营总结&body=Check out this article: http://example.com/2020/05/29/Cloud-Sec-Ops-summary/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&title=云安全运营总结"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&title=云安全运营总结"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&title=云安全运营总结"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&title=云安全运营总结"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&name=云安全运营总结&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2020/05/29/Cloud-Sec-Ops-summary/&t=云安全运营总结"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2025
+    赛博老周
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/archives/">文章</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li><!--
+     --><!--
+       --><li><a href="/tools">工具</a></li><!--
+     --><!--
+       --><li><a href="/study-guideline">学习指南</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>

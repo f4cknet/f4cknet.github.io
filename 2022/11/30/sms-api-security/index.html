@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="现代互联网应用很多地方都要用到短信功能，比如登陆、注册、找回密码、修改手机号等。短信接口可能存在的安全问题有：1、短信轰炸；2、接口滥用导致资损  短信轰炸  对某个手机号无限制的发送短信。有些可能做了频率上的限制，比如每分钟每个手机号只能发送一次。但我认为每分钟发送一次也算短信轰炸，一天1440分钟可以给用户发1440条短信也算是恶意骚扰了。 这个时候有兄弟就出谋划策了：那我限制他每天最多发50">
+<meta property="og:type" content="article">
+<meta property="og:title" content="短信接口安全性">
+<meta property="og:url" content="http://example.com/2022/11/30/sms-api-security/index.html">
+<meta property="og:site_name" content="CyberLaoZhou">
+<meta property="og:description" content="现代互联网应用很多地方都要用到短信功能，比如登陆、注册、找回密码、修改手机号等。短信接口可能存在的安全问题有：1、短信轰炸；2、接口滥用导致资损  短信轰炸  对某个手机号无限制的发送短信。有些可能做了频率上的限制，比如每分钟每个手机号只能发送一次。但我认为每分钟发送一次也算短信轰炸，一天1440分钟可以给用户发1440条短信也算是恶意骚扰了。 这个时候有兄弟就出谋划策了：那我限制他每天最多发50">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/2022/11/30/sms-api-security/image-20250801224319282.png">
+<meta property="og:image" content="http://example.com/2022/11/30/sms-api-security/image-20250801224344449.png">
+<meta property="og:image" content="http://example.com/2022/11/30/sms-api-security/image-20250801224429536.png">
+<meta property="article:published_time" content="2022-11-30T11:19:09.000Z">
+<meta property="article:modified_time" content="2025-08-01T14:44:44.663Z">
+<meta property="article:author" content="赛博老周">
+<meta property="article:tag" content="应用安全、API安全">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/2022/11/30/sms-api-security/image-20250801224319282.png">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>短信接口安全性</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/archives/">文章</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li><!--
+     --><!--
+       --><li><a href="/tools">工具</a></li><!--
+     --><!--
+       --><li><a href="/study-guideline">学习指南</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        <li><a class="icon" aria-label="上一篇" href="/2022/12/15/sms-api-design-reduce-abused/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2022/10/13/multi-versions-management-for-python-and-java/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2022/11/30/sms-api-security/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2022/11/30/sms-api-security/&text=短信接口安全性"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2022/11/30/sms-api-security/&title=短信接口安全性"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2022/11/30/sms-api-security/&is_video=false&description=短信接口安全性"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=短信接口安全性&body=Check out this article: http://example.com/2022/11/30/sms-api-security/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2022/11/30/sms-api-security/&title=短信接口安全性"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2022/11/30/sms-api-security/&title=短信接口安全性"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2022/11/30/sms-api-security/&title=短信接口安全性"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2022/11/30/sms-api-security/&title=短信接口安全性"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2022/11/30/sms-api-security/&name=短信接口安全性&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2022/11/30/sms-api-security/&t=短信接口安全性"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        短信接口安全性
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">赛博老周</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2022-11-30T11:19:09.000Z" class="dt-published" itemprop="datePublished">2022-11-30</time>
+        
+      
+    </div>
+
+
+      
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/%E5%BA%94%E7%94%A8%E5%AE%89%E5%85%A8%E3%80%81API%E5%AE%89%E5%85%A8/" rel="tag">应用安全、API安全</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p>现代互联网应用很多地方都要用到短信功能，比如登陆、注册、找回密码、修改手机号等。短信接口可能存在的安全问题有：1、短信轰炸；2、接口滥用导致资损</p>
+<ol>
+<li>短信轰炸</li>
+</ol>
+<p>对某个手机号无限制的发送短信。有些可能做了频率上的限制，比如每分钟每个手机号只能发送一次。但我认为每分钟发送一次也算短信轰炸，一天1440分钟可以给用户发1440条短信也算是恶意骚扰了。</p>
+<p>这个时候有兄弟就出谋划策了：那我限制他每天最多发50条，达到50条阈值就不给他发了。</p>
+<p>我想说，这位兄弟你很聪明，但是你有没有想过一个问题，假如你是正常用户，我是攻击者，我故意给你发50条短信，接下来你真正用到短信的时候怎么办？比如你要用短信验证码登陆账号，可是被提示<strong>今日您已无法发送短信，请明天再来！</strong>这方案就导致了新的安全问题：针对某个手机号的拒绝服务攻击。</p>
+<ol>
+<li>接口滥用</li>
+</ol>
+<p>这是短信轰炸的变体。短信轰炸是对单个用户一直发送短信，对用户造成骚扰，关注点是用户。而接口滥用是频繁调用接口，每调一次短信接口都得花钱，关注的是公司的资金损耗。</p>
+<p><strong>下面是大家最喜欢看的案例环节</strong></p>
+<p>某业务为了防止短信接口滥用，采用了加密手机号字段</p>
+<p><img src="/2022/11/30/sms-api-security/image-20250801224319282.png" alt="image-20250801224319282"></p>
+<p>可能业务开发没有理解：短信接口滥用的根本原因是<strong>程序自动化调用短信接口</strong>。即使这里对phone字段做了加密，只要我可以找到密钥key和向量iv，那我就可以实现自动化。</p>
+<p><img src="/2022/11/30/sms-api-security/image-20250801224344449.png" alt="image-20250801224344449"></p>
+<p>前端JS代码中找到了key、iv、加密算法</p>
+<p>Python AES加解密：<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/365008686">https://zhuanlan.zhihu.com/p/365008686</a></p>
+<p>可以看到这里的加密结果和上面burp的加密结果都是dPZBAovjfTiv3oJCHMB+gQ&#x3D;&#x3D;，证明我找到的加密算法、密钥是正确的。</p>
+<p>编写一个简单的python脚本自动化测试</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># msgapiAbuse.py</span></span><br><span class="line"><span class="keyword">from</span> aes <span class="keyword">import</span> AESToolimport requests,time</span><br><span class="line">aes = AESTool()</span><br><span class="line">base_url = os.getenv(<span class="string">&#x27;baseurl&#x27;</span>)</span><br><span class="line">endpoint = base_url+<span class="string">&quot;/clue/api/getVeriCode&quot;</span></span><br><span class="line"><span class="keyword">for</span> num <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">100</span>,<span class="number">150</span>):</span><br><span class="line">  time.sleep(<span class="number">1</span>)</span><br><span class="line">  phone = <span class="string">f&quot;1361<span class="subst">&#123;num&#125;</span>2930&quot;</span></span><br><span class="line">  encrypt_phone = aes.aes_encrypt(phone)</span><br><span class="line">  req = requests.post(url=endpoint,json=&#123;<span class="string">&quot;phone&quot;</span>:encrypt_phone&#125;,headers=&#123;<span class="string">&quot;Content-Type&quot;</span>:<span class="string">&quot;application/json&quot;</span>&#125;)</span><br><span class="line">  <span class="built_in">print</span>(phone,req.text)</span><br></pre></td></tr></table></figure>
+
+<p><img src="/2022/11/30/sms-api-security/image-20250801224429536.png" alt="image-20250801224429536"></p>
+<p>可以看到，发送短信的接口已经被滥用，在给不同的号码发送短信，，每发一条短信就是消耗一点企业的IT成本，如果不做其它限制，长时间未被发现，一天滥用几万次，一个月下来也会白白损耗几千块的IT成本。</p>
+<p><strong>修复建议</strong></p>
+<blockquote>
+<p>短信接口滥用的唯一办法就是做人机校验，让攻击者无法自动化调用短信接口。</p>
+</blockquote>
+<p>常见的人机校验方案有：1、图文验证码，2、滑块验证，3、识别图像中某个对象（比如苹果），4、依次点击图像中的文字&#x2F;元素</p>
+<p>从成本角度而言，图文验证码可以自己实现，但是容易破解。<a target="_blank" rel="noopener" href="https://github.com/sml2h3/ddddocr%E7%94%A8%E8%BF%99%E4%B8%AA%E5%BA%93%E8%AF%86%E5%88%AB%E5%9B%BE%E6%96%87%E9%AA%8C%E8%AF%81%E7%A0%81%E5%87%86%E7%A1%AE%E7%8E%87%E9%9D%9E%E5%B8%B8%E9%AB%98">https://github.com/sml2h3/ddddocr用这个库识别图文验证码准确率非常高</a></p>
+<p>滑块验证也可以被破解，但是难度相对大一些。__最安全的人机验证应该是第4种：依次点击图像中的文字&#x2F;元素__。比如：[我,要,干,饭]4个字不规则的分布在图像上，按顺序干、我、要、饭点击才能通过验证。</p>
+<p>人际校验本质上其实是一种签名技术。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a href="/archives/">文章</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li>
+        
+          <li><a href="/tools">工具</a></li>
+        
+          <li><a href="/study-guideline">学习指南</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2022/11/30/sms-api-security/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2022/11/30/sms-api-security/&text=短信接口安全性"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2022/11/30/sms-api-security/&title=短信接口安全性"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2022/11/30/sms-api-security/&is_video=false&description=短信接口安全性"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=短信接口安全性&body=Check out this article: http://example.com/2022/11/30/sms-api-security/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2022/11/30/sms-api-security/&title=短信接口安全性"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2022/11/30/sms-api-security/&title=短信接口安全性"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2022/11/30/sms-api-security/&title=短信接口安全性"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2022/11/30/sms-api-security/&title=短信接口安全性"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2022/11/30/sms-api-security/&name=短信接口安全性&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2022/11/30/sms-api-security/&t=短信接口安全性"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2025
+    赛博老周
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/archives/">文章</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="http://github.com/probberechts">项目</a></li><!--
+     --><!--
+       --><li><a href="/tools">工具</a></li><!--
+     --><!--
+       --><li><a href="/study-guideline">学习指南</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
